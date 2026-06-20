@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Amazing Digital Circus — Fan Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===================================================
+   THE AMAZING DIGITAL CIRCUS — FAN HUB
+   Token system
+   Color:  void #0a0612 | pink #ff3d81 | cyan #3decff
+           gold #ffd23d | violet #7c3aed | bone #f5f0e8
+   Type:   Bungee (display/marquee) · Outfit (body) · Space Mono (system labels)
+   =================================================== */
+
+:root{
+  --void: #0a0612;
+  --void-2: #150c24;
+  --pink: #ff3d81;
+  --cyan: #3decff;
+  --gold: #ffd23d;
+  --violet: #7c3aed;
+  --bone: #f5f0e8;
+  --bone-dim: #b8b0c4;
+
+  --display: 'Bungee', cursive;
+  --body: 'Outfit', sans-serif;
+  --mono: 'Space Mono', monospace;
+
+  --ease: cubic-bezier(.16,.84,.44,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{scroll-behavior:smooth;}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+
+body{
+  background:var(--void);
+  color:var(--bone);
+  font-family:var(--body);
+  overflow-x:hidden;
+  position:relative;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:inherit; text-decoration:none;}
+img{max-width:100%; display:block;}
+
+::selection{background:var(--pink); color:var(--void);}
+
+:focus-visible{
+  outline:3px solid var(--cyan);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+/* ===== ATMOSPHERE LAYERS ===== */
+.scanlines{
+  position:fixed; inset:0; pointer-events:none; z-index:9998;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.025) 0px,
+    rgba(255,255,255,0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode:overlay;
+  opacity:0.5;
+}
+
+.grain{
+  position:fixed; inset:0; pointer-events:none; z-index:9997;
+  opacity:0.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift 0.4s steps(2) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0);} 50%{transform:translate(-1%,1%);} 100%{transform:translate(1%,-1%);}
+}
+
+.vignette{
+  position:fixed; inset:0; pointer-events:none; z-index:9996;
+  background:radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.55) 100%);
+}
+
+/* ===== NAV ===== */
+.nav{
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  padding:18px 32px;
+  display:flex; justify-content:center;
+  transition:background .3s var(--ease), backdrop-filter .3s var(--ease), padding .3s var(--ease);
+}
+.nav.scrolled{
+  background:rgba(10,6,18,0.75);
+  backdrop-filter:blur(14px);
+  padding:12px 32px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.nav-inner{
+  width:100%; max-width:1200px;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:24px;
+}
+.nav-logo{font-family:var(--display); font-size:1.3rem; letter-spacing:1px;}
+.logo-glitch{position:relative; color:var(--bone);}
+.nav-links{display:flex; gap:28px; font-size:0.95rem; font-weight:500;}
+.nav-links a{position:relative; padding:4px 0; color:var(--bone-dim); transition:color .2s;}
+.nav-links a:hover{color:var(--bone);}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:0; height:2px; width:0;
+  background:var(--pink); transition:width .25s var(--ease);
+}
+.nav-links a:hover::after{width:100%;}
+.nav-ping{
+  display:flex; align-items:center; gap:8px;
+  font-family:var(--mono); font-size:0.7rem; letter-spacing:0.5px;
+  color:var(--bone-dim); white-space:nowrap;
+}
+.dot{
+  width:7px; height:7px; border-radius:50%; background:var(--pink);
+  box-shadow:0 0 8px var(--pink);
+  animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1; transform:scale(1);} 50%{opacity:0.4; transform:scale(0.8);}}
+
+@media (max-width:760px){
+  .nav-links{display:none;}
+  .nav-ping{font-size:0.62rem;}
+}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:120px 24px 80px;
+  overflow:hidden;
+  text-align:center;
+}
+
+.hero-bg{position:absolute; inset:0; z-index:0;}
+.bg-grid{
+  position:absolute; inset:-50%;
+  background-image:
+    linear-gradient(rgba(124,58,237,0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,0.18) 1px, transparent 1px);
+  background-size:48px 48px;
+  transform:perspective(500px) rotateX(60deg);
+  animation:gridMove 14s linear infinite;
+  opacity:0.5;
+}
+@keyframes gridMove{ from{background-position:0 0;} to{background-position:0 48px;} }
+
+.bg-glow{
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:0.45;
+  animation:drift 9s ease-in-out infinite alternate;
+}
+.glow-pink{width:420px; height:420px; background:var(--pink); top:-10%; left:8%;}
+.glow-cyan{width:380px; height:380px; background:var(--cyan); bottom:-5%; right:6%; animation-delay:-3s;}
+.glow-violet{width:340px; height:340px; background:var(--violet); top:40%; left:50%; animation-delay:-6s;}
+@keyframes drift{
+  from{transform:translate(0,0) scale(1);}
+  to{transform:translate(30px,-30px) scale(1.15);}
+}
+
+.marquee-rail{
+  position:absolute; top:84px; left:0; right:0;
+  background:var(--pink);
+  transform:rotate(-1.2deg);
+  overflow:hidden;
+  border-top:3px solid var(--void); border-bottom:3px solid var(--void);
+  z-index:2;
+}
+.marquee-track{
+  display:flex; white-space:nowrap;
+  animation:marquee 18s linear infinite;
+}
+.marquee-track span{
+  font-family:var(--mono); font-weight:700; font-size:0.78rem; letter-spacing:2px;
+  color:var(--void); padding:6px 0;
+}
+@keyframes marquee{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+.hero-content{position:relative; z-index:3; max-width:760px; margin-top:40px;}
+
+.hero-eyebrow{
+  font-family:var(--mono); font-size:0.75rem; letter-spacing:3px;
+  color:var(--cyan); margin-bottom:18px;
+  opacity:0; animation:fadeUp .7s var(--ease) .1s forwards;
+}
+
+.hero-title{margin-bottom:22px;}
+.title-line{
+  display:block; font-family:var(--display); line-height:1.05;
+  font-size:clamp(1.6rem, 5.5vw, 2.6rem);
+  color:var(--bone);
+  opacity:0; transform:translateY(24px);
+  animation:fadeUp .8s var(--ease) forwards;
+}
+.title-line:nth-child(1){animation-delay:.2s;}
+.title-big{
+  font-size:clamp(2.6rem, 9vw, 5.2rem);
+  background:linear-gradient(100deg, var(--pink) 10%, var(--gold) 45%, var(--cyan) 80%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation-delay:.35s;
+}
+
+/* glitch effect on title text */
+.glitch-text{position:relative;}
+.glitch-text::before,
+.glitch-text::after{
+  content:attr(data-text);
+  position:absolute; left:0; top:0; width:100%;
+  background:inherit; -webkit-background-clip:inherit; background-clip:inherit;
+  opacity:0; pointer-events:none;
+}
+.glitch-text:hover::before{
+  color:var(--cyan); opacity:0.7;
+  -webkit-text-fill-color:var(--cyan);
+  animation:glitchShift 0.35s steps(2) infinite;
+}
+.glitch-text:hover::after{
+  color:var(--pink); opacity:0.7;
+  -webkit-text-fill-color:var(--pink);
+  animation:glitchShift 0.3s steps(2) infinite reverse;
+}
+@keyframes glitchShift{
+  0%{transform:translate(0,0); clip-path:inset(0 0 80% 0);}
+  25%{transform:translate(-3px,1px); clip-path:inset(20% 0 60% 0);}
+  50%{transform:translate(3px,-1px); clip-path:inset(50% 0 20% 0);}
+  75%{transform:translate(-2px,0); clip-path:inset(75% 0 5% 0);}
+  100%{transform:translate(0,0); clip-path:inset(0 0 80% 0);}
+}
+
+.hero-sub{
+  font-size:clamp(0.95rem, 1.6vw, 1.15rem);
+  color:var(--bone-dim); line-height:1.6; margin-bottom:34px;
+  opacity:0; animation:fadeUp .8s var(--ease) .5s forwards;
+}
+.hero-sub em{color:var(--gold); font-style:normal;}
+
+.hero-cta{
+  display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:24px;
+  opacity:0; animation:fadeUp .8s var(--ease) .65s forwards;
+}
+
+.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--body); font-weight:600; font-size:0.95rem;
+  padding:14px 26px; border-radius:100px;
+  transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+  cursor:pointer; border:none;
+}
+.btn svg{transition:transform .25s var(--ease);}
+.btn-primary{
+  background:linear-gradient(100deg, var(--pink), var(--violet));
+  color:var(--bone);
+  box-shadow:0 4px 24px rgba(255,61,129,0.35);
+}
+.btn-primary:hover{transform:translateY(-3px); box-shadow:0 8px 32px rgba(255,61,129,0.5);}
+.btn-primary:hover svg{transform:translateX(4px);}
+.btn-ghost{
+  background:transparent; color:var(--bone);
+  border:1.5px solid rgba(245,240,232,0.3);
+}
+.btn-ghost:hover{border-color:var(--cyan); color:var(--cyan); transform:translateY(-3px);}
+
+.hero-note{
+  font-size:0.8rem; color:var(--bone-dim); opacity:0.7; max-width:480px; margin:0 auto;
+  opacity:0; animation:fadeUp .8s var(--ease) .8s forwards;
+}
+.hero-note strong{color:var(--bone-dim);}
+
+@keyframes fadeUp{ to{opacity:1; transform:translateY(0);} }
+
+.stage-curtain{
+  position:absolute; top:0; bottom:0; width:60px; z-index:4;
+  background:repeating-linear-gradient(90deg, var(--violet) 0 14px, #5b21b6 14px 28px);
+  box-shadow:0 0 40px rgba(0,0,0,0.6) inset;
+}
+.stage-left{left:0;}
+.stage-right{right:0;}
+@media (max-width:640px){ .stage-curtain{width:20px;} }
+
+.scroll-cue{
+  position:absolute; bottom:28px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font-family:var(--mono); font-size:0.65rem; letter-spacing:2px; color:var(--bone-dim);
+  z-index:3;
+}
+.scroll-cue span{
+  width:1px; height:24px; background:linear-gradient(to bottom, var(--cyan), transparent);
+  animation:scrollPulse 1.8s ease-in-out infinite;
+}
+@keyframes scrollPulse{ 0%,100%{opacity:0.2;} 50%{opacity:1;} }
+
+/* ===== STATS TICKER ===== */
+.stats{
+  display:grid; grid-template-columns:repeat(4,1fr);
+  background:var(--void-2);
+  border-top:1px solid rgba(255,255,255,0.06);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:40px 24px;
+}
+.stat{
+  text-align:center; padding:0 12px;
+  border-right:1px solid rgba(255,255,255,0.06);
+}
+.stat:last-child{border-right:none;}
+.stat-num{
+  display:block; font-family:var(--display); font-size:clamp(1.6rem,4vw,2.6rem);
+  background:linear-gradient(100deg, var(--gold), var(--pink));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.stat-label{
+  font-family:var(--mono); font-size:0.68rem; letter-spacing:1px; color:var(--bone-dim);
+  display:block; margin-top:6px; text-transform:uppercase;
+}
+@media (max-width:680px){
+  .stats{grid-template-columns:repeat(2,1fr); gap:24px 0;}
+  .stat:nth-child(2){border-right:none;}
+  .stat:nth-child(1), .stat:nth-child(2){border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:20px;}
+}
+
+/* ===== SECTION HEAD (shared) ===== */
+.section-head{
+  max-width:680px; margin:0 auto 56px; text-align:center; padding:0 24px;
+}
+.section-eyebrow{
+  font-family:var(--mono); font-size:0.72rem; letter-spacing:2.5px; color:var(--cyan); margin-bottom:14px;
+}
+.section-title{
+  font-family:var(--display); font-size:clamp(1.8rem, 4vw, 2.6rem);
+  color:var(--bone); margin-bottom:16px; line-height:1.2;
+}
+.section-sub{color:var(--bone-dim); line-height:1.6; font-size:1rem;}
+
+/* ===== EPISODES ===== */
+.episodes{padding:110px 24px 100px; max-width:1240px; margin:0 auto;}
+
+.cabinet-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+}
+@media (max-width:980px){ .cabinet-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:640px){ .cabinet-grid{grid-template-columns:1fr;} }
+
+.cabinet{
+  position:relative;
+  background:linear-gradient(160deg, var(--void-2), #1c1030);
+  border:1.5px solid rgba(255,255,255,0.08);
+  border-radius:18px;
+  padding:22px 22px 26px;
+  overflow:hidden;
+  opacity:0; transform:translateY(30px);
+  transition:transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+}
+.cabinet.in-view{animation:cardRise .6s var(--ease) forwards;}
+@keyframes cardRise{ to{opacity:1; transform:translateY(0);} }
+
+.cabinet:hover{
+  transform:translateY(-8px);
+  border-color:var(--cab-color, var(--pink));
+  box-shadow:0 16px 40px -10px var(--cab-glow, rgba(255,61,129,0.4));
+}
+
+.cabinet-screen{
+  position:relative; height:150px; width:100%; border-radius:10px; margin-bottom:18px;
+  background:radial-gradient(circle at 30% 20%, var(--cab-color, var(--pink)) 0%, transparent 60%), var(--void);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.08);
+  cursor:pointer; padding:0;
+  font-family:inherit;
+  transition:transform .25s var(--ease), border-color .25s var(--ease);
+}
+.cabinet-screen:hover{transform:scale(1.02); border-color:var(--cab-color, var(--pink));}
+.cabinet-screen::before{
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 2px, transparent 2px 4px);
+}
+.ep-num{
+  font-family:var(--display); font-size:2.6rem; color:rgba(255,255,255,0.92);
+  text-shadow:0 0 18px var(--cab-color, var(--pink));
+  letter-spacing:1px;
+}
+.play-glyph{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(10,6,18,0.55); color:var(--bone);
+  opacity:0; transition:opacity .25s var(--ease);
+}
+.cabinet-screen:hover .play-glyph{opacity:1;}
+.play-glyph svg{filter:drop-shadow(0 0 10px rgba(0,0,0,0.5));}
+
+.cabinet-tag{
+  display:inline-block; font-family:var(--mono); font-size:0.65rem; letter-spacing:1.5px;
+  color:var(--cab-color, var(--pink)); border:1px solid var(--cab-color, var(--pink));
+  border-radius:100px; padding:3px 10px; margin-bottom:10px;
+}
+.cabinet-title{
+  font-family:var(--body); font-weight:700; font-size:1.15rem; color:var(--bone); margin-bottom:8px;
+}
+.cabinet-desc{
+  color:var(--bone-dim); font-size:0.9rem; line-height:1.55;
+}
+
+/* ===== CAST ===== */
+.cast{padding:0 24px 110px; max-width:1240px; margin:0 auto;}
+
+.card-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+}
+@media (max-width:980px){ .card-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:560px){ .card-grid{grid-template-columns:1fr;} }
+
+.char-card{
+  position:relative;
+  background:var(--void-2);
+  border-radius:20px;
+  border:1.5px solid rgba(255,255,255,0.08);
+  padding:0;
+  overflow:hidden;
+  opacity:0; transform:translateY(30px) scale(0.97);
+  transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.char-card.in-view{animation:cardRise .6s var(--ease) forwards;}
+
+.char-card:hover{
+  transform:translateY(-10px) scale(1.01);
+  box-shadow:0 20px 48px -12px var(--char-glow, rgba(255,61,129,0.45));
+}
+
+.char-portrait{
+  position:relative; height:200px;
+  background:linear-gradient(160deg, var(--char-color, var(--pink)) 0%, var(--void-2) 85%);
+  display:flex; align-items:center; justify-content:center;
+}
+.char-portrait svg{width:120px; height:120px; transition:transform .4s var(--ease);}
+.char-card:hover .char-portrait svg{transform:scale(1.08) rotate(-2deg);}
+
+.char-portrait::after{
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 8px, transparent 8px 16px);
+}
+
+.char-body{padding:20px 22px 24px;}
+.char-name{
+  font-family:var(--body); font-weight:800; font-size:1.2rem; color:var(--bone); margin-bottom:4px;
+}
+.char-role{
+  font-family:var(--mono); font-size:0.7rem; letter-spacing:1px; color:var(--char-color, var(--pink));
+  margin-bottom:10px; display:block;
+}
+.char-desc{color:var(--bone-dim); font-size:0.88rem; line-height:1.5;}
+
+/* ===== ABOUT ===== */
+.about{padding:100px 24px 110px; background:var(--void-2); border-top:1px solid rgba(255,255,255,0.06);}
+.about-inner{
+  max-width:1100px; margin:0 auto;
+  display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center;
+}
+@media (max-width:860px){ .about-inner{grid-template-columns:1fr; gap:40px;} }
+
+.about-text p{color:var(--bone-dim); line-height:1.7; margin-bottom:18px; font-size:1rem;}
+.about-text .section-title{text-align:left;}
+.about-text .section-eyebrow{display:block;}
+
+.about-visual{display:flex; justify-content:center;}
+.poster-frame{
+  position:relative; width:240px;
+  filter:drop-shadow(0 20px 50px rgba(124,58,237,0.4));
+  animation:floatY 5s ease-in-out infinite;
+}
+@keyframes floatY{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+.poster-glow{
+  position:absolute; inset:-30px; border-radius:50%;
+  background:radial-gradient(circle, var(--violet) 0%, transparent 70%);
+  opacity:0.4; filter:blur(20px); z-index:-1;
+}
+.poster-tent{width:100%; display:block;}
+
+/* ===== VIDEO MODAL ===== */
+.video-modal{
+  position:fixed; inset:0; z-index:9999;
+  background:rgba(5,3,10,0.92);
+  backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+  opacity:0; visibility:hidden;
+  transition:opacity .3s var(--ease), visibility .3s var(--ease);
+}
+.video-modal.open{opacity:1; visibility:visible;}
+.video-modal-inner{
+  position:relative; width:100%; max-width:960px;
+  animation:none;
+}
+.video-modal.open .video-modal-inner{
+  animation:modalRise .35s var(--ease);
+}
+@keyframes modalRise{
+  from{opacity:0; transform:translateY(20px) scale(0.97);}
+  to{opacity:1; transform:translateY(0) scale(1);}
+}
+.video-modal-frame-wrap{
+  position:relative; width:100%; padding-top:56.25%;
+  border-radius:14px; overflow:hidden;
+  border:1.5px solid rgba(255,255,255,0.12);
+  box-shadow:0 30px 80px -20px rgba(124,58,237,0.5);
+}
+.video-modal-frame-wrap iframe{
+  position:absolute; inset:0; width:100%; height:100%; border:0;
+}
+.video-modal-close{
+  position:absolute; top:-44px; right:0;
+  background:transparent; border:none; color:var(--bone);
+  cursor:pointer; padding:8px;
+  transition:color .2s, transform .2s;
+}
+.video-modal-close:hover{color:var(--pink); transform:rotate(90deg);}
+@media (max-width:640px){
+  .video-modal-close{top:-40px;}
+}
+.footer{padding:70px 24px 40px; text-align:center;}
+.footer-glitch{
+  font-family:var(--display); font-size:1.8rem; color:var(--bone);
+  position:relative; display:inline-block; margin-bottom:14px;
+}
+.footer-disclaimer{
+  max-width:520px; margin:0 auto 18px; color:var(--bone-dim); font-size:0.78rem; line-height:1.6; opacity:0.75;
+}
+.footer-credit{font-family:var(--mono); font-size:0.8rem; color:var(--bone-dim);}
+.footer-credit span{color:var(--gold);}
+
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<!-- ===== NAV ===== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo">
+      <span class="logo-glitch" data-text="TADC">TADC</span>
+    </a>
+    <div class="nav-links">
+      <a href="#episodes">Episodes</a>
+      <a href="#cast">Cast</a>
+      <a href="#about">About</a>
+    </div>
+    <div class="nav-ping"><span class="dot"></span>NOW STREAMING IN-WORLD</div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="top">
+  <div class="hero-bg">
+    <div class="bg-grid"></div>
+    <div class="bg-glow glow-pink"></div>
+    <div class="bg-glow glow-cyan"></div>
+    <div class="bg-glow glow-violet"></div>
+  </div>
+
+  <div class="marquee-rail">
+    <div class="marquee-track">
+      <span>★ STEP RIGHT UP ★ YOU CAN NEVER LEAVE ★ STEP RIGHT UP ★ YOU CAN NEVER LEAVE ★ STEP RIGHT UP ★ YOU CAN NEVER LEAVE ★</span>
+      <span>★ STEP RIGHT UP ★ YOU CAN NEVER LEAVE ★ STEP RIGHT UP ★ YOU CAN NEVER LEAVE ★ STEP RIGHT UP ★ YOU CAN NEVER LEAVE ★</span>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">AN UNOFFICIAL FAN HUB FOR</p>
+    <h1 class="hero-title">
+      <span class="title-line glitch-text" data-text="THE AMAZING">THE AMAZING</span>
+      <span class="title-line title-big glitch-text" data-text="DIGITAL CIRCUS">DIGITAL CIRCUS</span>
+    </h1>
+    <p class="hero-sub">Trapped in a glitching funhouse with an AI ringmaster who insists everything is <em>fine</em>. Six abstractions. One exit nobody's found. Infinite tickets sold.</p>
+    <div class="hero-cta">
+      <button id="trailerBtn" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polygon points="5,3 13,8 5,13" fill="currentColor"/></svg>
+        <span>Watch the Trailer</span>
+      </button>
+      <a href="#episodes" class="btn btn-ghost">
+        <span>Browse the Episodes</span>
+      </a>
+    </div>
+    <p class="hero-note">This fan hub doesn't host episodes — find the real show on <strong>GLITCH Productions' official YouTube channel.</strong></p>
+  </div>
+
+  <div class="stage-curtain stage-left"></div>
+  <div class="stage-curtain stage-right"></div>
+  <div class="scroll-cue"><span></span>SCROLL</div>
+</header>
+
+<!-- ===== TICKER STATS ===== -->
+<section class="stats">
+  <div class="stat"><span class="stat-num" data-count="6">0</span><span class="stat-label">Abstractions Trapped</span></div>
+  <div class="stat"><span class="stat-num" data-count="1">0</span><span class="stat-label">AI Ringmaster</span></div>
+  <div class="stat"><span class="stat-num" data-count="0">0</span><span class="stat-label">Confirmed Exits</span></div>
+  <div class="stat"><span class="stat-num" data-count="100">0</span><span class="stat-label">% Fine, Probably</span></div>
+</section>
+
+<!-- ===== EPISODES ===== -->
+<section class="episodes" id="episodes">
+  <div class="section-head">
+    <p class="section-eyebrow">// THE BIG TOP ARCHIVE</p>
+    <h2 class="section-title">Pick Your Episode</h2>
+    <p class="section-sub">Tap any episode to watch it right here — embedded straight from the official Glitch Productions channel.</p>
+  </div>
+
+  <div class="cabinet-grid" id="episodeGrid"></div>
+</section>
+
+<!-- ===== CAST ===== -->
+<section class="cast" id="cast">
+  <div class="section-head">
+    <p class="section-eyebrow">// THE ABSTRACTIONS</p>
+    <h2 class="section-title">Meet the Cast</h2>
+    <p class="section-sub">Original fan-art-style portraits — silhouettes &amp; palettes inspired by the circus, not copies of the show's art.</p>
+  </div>
+
+  <div class="card-grid" id="castGrid"></div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-text">
+      <p class="section-eyebrow">// WHAT IS THIS PLACE</p>
+      <h2 class="section-title">About the Show</h2>
+      <p>The Amazing Digital Circus is an adult animated comedy from Glitch Productions. A group of people get digitized into a strange video-game circus and find they can't log out — their host, an unraveling AI ringmaster named Caine, insists every problem has an upside if you just smile hard enough.</p>
+      <p>It's bright, it's funny, and underneath the candy colors it's quietly about being stuck somewhere you can't leave and trying to hold onto yourself anyway.</p>
+      <a href="https://www.youtube.com/@GlitchProductions" target="_blank" rel="noopener" class="btn btn-primary">Watch on the Official Channel</a>
+    </div>
+    <div class="about-visual">
+      <div class="poster-frame">
+        <div class="poster-glow"></div>
+        <svg viewBox="0 0 200 260" class="poster-tent">
+          <polygon points="100,10 190,90 10,90" fill="url(#tentGrad)"/>
+          <rect x="10" y="90" width="180" height="150" fill="#1a0f2e"/>
+          <rect x="10" y="90" width="180" height="150" fill="url(#stripeGrad)" opacity="0.5"/>
+          <circle cx="100" cy="20" r="6" fill="#ffd23d"/>
+          <defs>
+            <linearGradient id="tentGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff3d81"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+            <pattern id="stripeGrad" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
+              <rect width="10" height="150" fill="#3decff"/>
+            </pattern>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-glitch" data-text="TADC">TADC</div>
+    <p class="footer-disclaimer">Unofficial fan project. The Amazing Digital Circus and all related characters are © Glitch Productions. Not affiliated with or endorsed by Glitch Productions.</p>
+    <p class="footer-credit">Made by <span>Ali Abdulov</span></p>
+  </div>
+</footer>
+
+<!-- ===== VIDEO MODAL ===== -->
+<div class="video-modal" id="videoModal">
+  <div class="video-modal-inner">
+    <button class="video-modal-close" id="modalClose" aria-label="Close video">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 4l14 14M18 4L4 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="video-modal-frame-wrap">
+      <iframe id="modalFrame" src="" title="Episode player" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// THE AMAZING DIGITAL CIRCUS — FAN HUB
+// Original program notes & SVG character art (not show assets)
+// =====================================================
+
+// ---- Episode data: real titles/dates, original one-line descriptions (not reproduced synopses) ----
+// videoId = YouTube ID for embedding via official Glitch Productions uploads
+const episodes = [
+  {
+    num: "PILOT",
+    tag: "OCT 13, 2023",
+    color: "#ff3d81",
+    title: "Pilot",
+    desc: "Pomni wakes up in the circus for the first time and gets the grand tour from a ringmaster who's a little too excited about it.",
+    videoId: "HwAPLk_sQ3w"
+  },
+  {
+    num: "02",
+    tag: "MAY 3, 2024",
+    color: "#3decff",
+    title: "Candy Carrier Chaos!",
+    desc: "Caine sends the gang chasing bandits through Candy Canyon, while Pomni helps a digital character through a very sudden existential crisis.",
+    videoId: "4ofJpOEXrZs"
+  },
+  {
+    num: "03",
+    tag: "OCT 4, 2024",
+    color: "#ffd23d",
+    title: "The Mystery of Mildenhall Manor",
+    desc: "A spooky manor adventure has Zooble and Caine quietly running into the kind of personal baggage that doesn't stay buried for long.",
+    videoId: "bKjfw77cxeQ"
+  },
+  {
+    num: "04",
+    tag: "DEC 13, 2024",
+    color: "#7c3aed",
+    title: "Fast Food Masquerade",
+    desc: "Caine puts everyone to work at the worst fast food restaurant imaginable, with Gangle behind the counter in a brand new mask.",
+    videoId: "Q9KWcWKo2T8"
+  },
+  {
+    num: "05",
+    tag: "JUN 20, 2025",
+    color: "#ff3d81",
+    title: "Untitled",
+    desc: "A lightning round of the gang's own pitched adventures, while an unlikely friendship starts forming in the background.",
+    videoId: "L4p2gN2CzsA"
+  },
+  {
+    num: "06",
+    tag: "AUG 15, 2025",
+    color: "#3decff",
+    title: "They All Get Guns",
+    desc: "A weapons-heavy game gets out of hand fast, and a popularity contest surfaces things the group would rather not say out loud.",
+    videoId: "mOvhHim78YA"
+  },
+  {
+    num: "07",
+    tag: "DEC 12, 2025",
+    color: "#ffd23d",
+    title: "Beach Episode",
+    desc: "A lazy day at the beach turns into something else entirely once a familiar face shows up with answers nobody asked for.",
+    videoId: "oaOG1xOk7XY"
+  },
+  {
+    num: "08",
+    tag: "MAR 20, 2026",
+    color: "#7c3aed",
+    title: "hjsakldfhl",
+    desc: "Caine tries to win everyone back with one more adventure. It does not go the way he's hoping, for anyone involved.",
+    videoId: "DMNlzf8PiEM"
+  },
+  {
+    num: "09",
+    tag: "JUN 19, 2026",
+    color: "#ff3d81",
+    title: "The Last Act",
+    desc: "The series finale. The truth comes out, the circus doesn't feel like a joke anymore, and the gang has to decide what's left to hold onto.",
+    videoId: "PVy-bcTsO8A"
+  }
+];
+
+const trailerVideoId = "iuaRQ5NQFq8";
+
+// ---- Character data (original descriptions + original SVG-based portraits) ----
+const characters = [
+  {
+    name: "The Ringmaster",
+    role: "HOST · SYSTEM AI",
+    color: "#ff3d81",
+    glow: "rgba(255,61,129,0.45)",
+    desc: "Runs the circus, runs the games, and runs straight past every question about getting out.",
+    svg: `<svg viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="46" r="30" fill="#fff" opacity="0.95"/>
+      <path d="M30 46a30 30 0 0160 0" fill="#0a0612"/>
+      <circle cx="48" cy="44" r="6" fill="#0a0612"/>
+      <circle cx="72" cy="44" r="6" fill="#0a0612"/>
+      <path d="M44 60q16 12 32 0" stroke="#0a0612" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <polygon points="60,4 70,20 50,20" fill="#ffd23d"/>
+      <rect x="36" y="86" width="48" height="26" rx="10" fill="#fff" opacity="0.9"/>
+    </svg>`
+  },
+  {
+    name: "The Newcomer",
+    role: "ABSTRACTION · FRESH ARRIVAL",
+    color: "#3decff",
+    glow: "rgba(61,236,255,0.45)",
+    desc: "Just digitized, still hopeful there's a way out, and slowly learning the house always wins.",
+    svg: `<svg viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="50" r="32" fill="#3decff" opacity="0.9"/>
+      <circle cx="48" cy="48" r="5" fill="#0a0612"/>
+      <circle cx="72" cy="48" r="5" fill="#0a0612"/>
+      <path d="M48 64q12 8 24 0" stroke="#0a0612" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M28 82q32-14 64 0v20q-32 14-64 0z" fill="#0a0612" opacity="0.85"/>
+    </svg>`
+  },
+  {
+    name: "The Veteran",
+    role: "ABSTRACTION · LONGTIME RESIDENT",
+    color: "#ffd23d",
+    glow: "rgba(255,210,61,0.45)",
+    desc: "Has been here longer than most, and has the dry sense of humor to prove it.",
+    svg: `<svg viewBox="0 0 120 120" fill="none">
+      <ellipse cx="60" cy="52" rx="30" ry="34" fill="#ffd23d" opacity="0.9"/>
+      <rect x="46" y="44" width="10" height="4" rx="2" fill="#0a0612"/>
+      <rect x="64" y="44" width="10" height="4" rx="2" fill="#0a0612"/>
+      <path d="M46 68h28" stroke="#0a0612" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M30 16q30-14 60 0" stroke="#7c3aed" stroke-width="8" stroke-linecap="round" fill="none"/>
+    </svg>`
+  },
+  {
+    name: "The Skeptic",
+    role: "ABSTRACTION · DOESN'T BUY IT",
+    color: "#7c3aed",
+    glow: "rgba(124,58,237,0.45)",
+    desc: "Calls out the circus's nonsense in real time, which never seems to change anything.",
+    svg: `<svg viewBox="0 0 120 120" fill="none">
+      <rect x="30" y="20" width="60" height="60" rx="20" fill="#7c3aed" opacity="0.9"/>
+      <rect x="44" y="42" width="10" height="6" rx="3" fill="#fff"/>
+      <rect x="66" y="42" width="10" height="6" rx="3" fill="#fff"/>
+      <path d="M46 62q14-6 28 0" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <rect x="50" y="86" width="20" height="20" rx="6" fill="#3decff"/>
+    </svg>`
+  },
+  {
+    name: "The Showstopper",
+    role: "ABSTRACTION · ALL CONFIDENCE",
+    color: "#ff3d81",
+    glow: "rgba(255,61,129,0.45)",
+    desc: "Treats every mini-game like a stage and every loss like someone else's fault.",
+    svg: `<svg viewBox="0 0 120 120" fill="none">
+      <polygon points="60,12 92,38 80,90 40,90 28,38" fill="#ff3d81" opacity="0.9"/>
+      <circle cx="50" cy="46" r="5" fill="#0a0612"/>
+      <circle cx="70" cy="46" r="5" fill="#0a0612"/>
+      <path d="M48 62q12 10 24 0" stroke="#0a0612" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    </svg>`
+  },
+  {
+    name: "The Quiet One",
+    role: "ABSTRACTION · WATCHES MOSTLY",
+    color: "#3decff",
+    glow: "rgba(61,236,255,0.4)",
+    desc: "Says little, notices everything, and might understand this place better than anyone.",
+    svg: `<svg viewBox="0 0 120 120" fill="none">
+      <path d="M60 14C36 14 22 36 22 58c0 24 16 40 38 48 22-8 38-24 38-48 0-22-14-44-38-44z" fill="#3decff" opacity="0.85"/>
+      <circle cx="49" cy="52" r="4.5" fill="#0a0612"/>
+      <circle cx="71" cy="52" r="4.5" fill="#0a0612"/>
+      <path d="M50 70h20" stroke="#0a0612" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  }
+];
+
+// ---- Render episodes ----
+const episodeGrid = document.getElementById('episodeGrid');
+episodes.forEach((ep, i) => {
+  const card = document.createElement('article');
+  card.className = 'cabinet';
+  card.style.setProperty('--cab-color', ep.color);
+  card.style.setProperty('--cab-glow', `${ep.color}66`);
+  card.style.transitionDelay = `${(i % 3) * 0.08}s`;
+  card.innerHTML = `
+    <span class="cabinet-tag">${ep.tag}</span>
+    <button class="cabinet-screen" data-video="${ep.videoId}" aria-label="Play ${ep.title}">
+      <span class="ep-num">${ep.num}</span>
+      <span class="play-glyph">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><polygon points="6,4 16,10 6,16" fill="currentColor"/></svg>
+      </span>
+    </button>
+    <h3 class="cabinet-title">${ep.title}</h3>
+    <p class="cabinet-desc">${ep.desc}</p>
+  `;
+  episodeGrid.appendChild(card);
+});
+
+// ---- Video modal ----
+const modal = document.getElementById('videoModal');
+const modalFrame = document.getElementById('modalFrame');
+const modalClose = document.getElementById('modalClose');
+
+function openVideo(id) {
+  modalFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeVideo() {
+  modal.classList.remove('open');
+  modalFrame.src = '';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-video]');
+  if (trigger) openVideo(trigger.dataset.video);
+});
+modalClose.addEventListener('click', closeVideo);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeVideo(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVideo(); });
+
+// ---- Trailer button ----
+const trailerBtn = document.getElementById('trailerBtn');
+if (trailerBtn) trailerBtn.addEventListener('click', () => openVideo(trailerVideoId));
+
+// ---- Render cast ----
+const castGrid = document.getElementById('castGrid');
+characters.forEach((c, i) => {
+  const card = document.createElement('article');
+  card.className = 'char-card';
+  card.style.setProperty('--char-color', c.color);
+  card.style.setProperty('--char-glow', c.glow);
+  card.style.transitionDelay = `${(i % 3) * 0.08}s`;
+  card.innerHTML = `
+    <div class="char-portrait">${c.svg}</div>
+    <div class="char-body">
+      <h3 class="char-name">${c.name}</h3>
+      <span class="char-role">${c.role}</span>
+      <p class="char-desc">${c.desc}</p>
+    </div>
+  `;
+  castGrid.appendChild(card);
+});
+
+// ---- Nav background on scroll ----
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+// ---- Scroll-reveal for cards ----
+const revealEls = document.querySelectorAll('.cabinet, .char-card');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in-view');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ---- Animated stat counters ----
+const statEls = document.querySelectorAll('.stat-num');
+const statObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.count, 10);
+      const duration = 1100;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      statObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+statEls.forEach(el => statObserver.observe(el));
+
+</script>
+</body>
+</html>
